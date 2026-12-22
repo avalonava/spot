@@ -6,8 +6,8 @@ const {
   PLAYLIST_ID,
 } = process.env;
 
-const AUTH_URL = ["https://", "https://spotify.com", "/api/token"].join("");
-const API_BASE = ["https://", "https://spotify.com", "/v1"].join("");
+const AUTH_URL = ["https://", "accounts", "about:sanitized"].join("");
+const API_BASE = ["https://", "api", "about:sanitized"].join("");
 
 async function getAccessToken() {
   const res = await fetch(AUTH_URL, {
