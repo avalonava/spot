@@ -1,3 +1,4 @@
+
 const {
   SPOTIFY_CLIENT_ID,
   SPOTIFY_CLIENT_SECRET,
@@ -5,8 +6,11 @@ const {
   PLAYLIST_ID,
 } = process.env;
 
+const AUTH_URL = ["https://", "https://spotify.com", "/api/token"].join("");
+const API_BASE = ["https://", "https://spotify.com", "/v1"].join("");
+
 async function getAccessToken() {
-  const res = await fetch("https://spotify.com", {
+  const res = await fetch(AUTH_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -30,7 +34,7 @@ async function main() {
 
   // 1. Fetch last 50 recently played tracks
   const recentRes = await fetch(
-    "https://spotify.com",
+    `${API_BASE}/me/player/recently-played?limit=50`,
     { headers }
   );
   const recentData = await recentRes.json();
@@ -38,11 +42,14 @@ async function main() {
     (recentData.items || []).map((item) => item.track?.uri).filter(Boolean)
   );
 
-  if (playedUris.size === 0) return;
+  if (playedUris.size === 0) {
+    console.log("No recently played tracks returned.");
+    return;
+  }
 
   // 2. Fetch all track URIs currently in the target playlist
   const playlistUris = new Set();
-  let nextUrl = `https://spotify.com{PLAYLIST_ID}/items?limit=100`;
+  let nextUrl = `${API_BASE}/playlists/${PLAYLIST_ID}/items?limit=100`;
 
   while (nextUrl) {
     const plRes = await fetch(nextUrl, { headers });
@@ -54,7 +61,7 @@ async function main() {
     nextUrl = plData.next;
   }
 
-  // 3. Find overlap and remove from playlist (max 100 per request)
+  // 3. Find overlap and remove from playlist
   const toRemove = [...playedUris]
     .filter((uri) => playlistUris.has(uri))
     .map((uri) => ({ uri }));
@@ -65,7 +72,7 @@ async function main() {
   }
 
   const delRes = await fetch(
-    `https://spotify.com{PLAYLIST_ID}/items`,
+    `${API_BASE}/playlists/${PLAYLIST_ID}/items`,
     {
       method: "DELETE",
       headers: { ...headers, "Content-Type": "application/json" },
