@@ -1,0 +1,21 @@
+name: Drain Played Spotify Tracks
+
+on:
+  schedule:
+    - cron: "*/20 * * * *" # Runs roughly every 20 minutes
+  workflow_dispatch: # Lets you trigger a manual run anytime
+
+jobs:
+  drain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node drain.js
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+          PLAYLIST_ID: ${{ secrets.PLAYLIST_ID }}
